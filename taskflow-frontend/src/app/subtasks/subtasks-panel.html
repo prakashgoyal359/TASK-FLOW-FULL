@@ -1,0 +1,50 @@
+<div class="rounded-lg border p-3 bg-white shadow-sm">
+  <div class="flex items-center justify-between mb-2">
+    <h6 class="font-semibold mb-0">Subtasks</h6>
+    <div class="text-sm text-gray-600">
+      <strong>{{ completed }}</strong> / {{ total }} done
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="w-full bg-gray-200 rounded h-2 mb-3">
+    <div class="h-2 rounded"
+         [style.width.%]="progressPct()"
+         [ngClass]="{ 'bg-green-500': progressPct() === 100, 'bg-blue-500': progressPct() < 100 }">
+    </div>
+  </div>
+
+  <!-- Checklist -->
+  <div class="space-y-2">
+    <div class="flex items-start gap-2 p-2 rounded"
+         [ngClass]="{ 'bg-green-50': st.complete }"
+         *ngFor="let st of subtasks">
+      <input type="checkbox" class="form-check-input mt-1"
+             [checked]="st.complete"
+             (change)="toggle(st)" [disabled]="readonly"/>
+
+      <div class="flex-1">
+        <div class="text-sm"
+             [ngClass]="{ 'line-through text-gray-500': st.complete }">
+          {{ st.title }}
+        </div>
+        <div class="text-xs text-gray-500">
+          <ng-container *ngIf="st.assignedTo">
+            Assigned: {{ st.assignedTo.fullName }} ·
+          </ng-container>
+          Created by: {{ st.createdBy.fullName }}
+        </div>
+      </div>
+
+      <button class="btn btn-outline-danger btn-sm" (click)="remove(st)"
+              *ngIf="!readonly">🗑</button>
+    </div>
+  </div>
+
+  <!-- Add subtask -->
+  <div class="mt-3 flex items-center gap-2" *ngIf="!readonly">
+    <input class="form-control" placeholder="Add a subtask..."
+           [(ngModel)]="newTitle" (keyup.enter)="add()" />
+    <button class="btn btn-primary" (click)="add()">+</button>
+  </div>
+</div>

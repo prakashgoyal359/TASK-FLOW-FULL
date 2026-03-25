@@ -1,0 +1,237 @@
+<!-- Single top-level controller: either loading, or error, or content -->
+<ng-container *ngIf="loading; else notLoading">
+  <div class="text-center my-5">Loading task…</div>
+</ng-container>
+
+<ng-template #notLoading>
+  <ng-container *ngIf="error as e; else contentTpl">
+    <div class="alert alert-danger my-4">{{ e }}</div>
+  </ng-container>
+
+  <ng-template #contentTpl>
+    <!-- === OVERLAY WITH BLUR BACKDROP === -->
+    <div
+      class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm
+             flex items-start md:items-center justify-center
+             px-2 md:px-4 py-6">
+
+      <!-- Centered container -->
+      <div class="w-full max-w-5xl">
+        <!-- Detail panel -->
+        <div class="detail-panel rounded-2xl shadow-[0_8px_20px_rgba(0,0,0,0.25)]
+                    overflow-hidden border border-slate-300 bg-white">
+
+          <!-- Panel header (dark) -->
+          <div class="panel-header flex items-center justify-between px-4 py-3 bg-[#1f3160] text-white">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              <h6 class="m-0 text-sm md:text-base font-semibold tracking-wide">
+                Task Detail — <span class="opacity-90">{{ task?.title }}</span>
+              </h6>
+            </div>
+
+            <!-- BOXED CLOSE BUTTON -->
+            <button class="btn btn-primary btn-sm" (click)="goBack()">Close</button>
+          </div>
+
+          <!-- Panel body -->
+          <!-- <div class="panel-body"> -->
+            <div class="panel-body task-detail-scroll">
+            <div class="row g-0">
+              <!-- LEFT: Info -->
+              <div class="col-12 col-lg-7 border-end">
+                <div class="p-3 p-md-4">
+                  <!-- TITLE -->
+                  <div class="mb-3">
+                    <label class="form-label text-uppercase small text-muted">Title</label>
+                    <div class="fw-semibold text-slate-800">{{ task?.title || '—' }}</div>
+                  </div>
+
+                  <!-- DESCRIPTION -->
+                  <div class="mb-3">
+                    <label class="form-label text-uppercase small text-muted">Description</label>
+                    <div class="text-body">{{ task?.description || '—' }}</div>
+                  </div>
+
+                  <!-- STATUS -->
+                  <div class="row mb-3">
+                    <div class="col-12">
+                      <label class="form-label text-uppercase small text-muted">Status</label>
+                      <div class="d-flex align-items-center gap-2">
+                        <span
+                          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold"
+                          [ngClass]="statusChip(task?.status)">
+                          <span class="w-1.5 h-1.5 rounded-full" [ngClass]="statusDot(task?.status)"></span>
+                          {{ friendlyStatus(task?.status) }}
+                        </span>
+
+                        <span
+                          *ngIf="task?.priority"
+                          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold"
+                          [ngClass]="priorityChip(task?.priority)">
+                          {{ friendlyPriority(task?.priority) }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- DUE DATE / ASSIGNEE -->
+                  <div class="row mb-4">
+                    <div class="col-6">
+                      <label class="form-label text-uppercase small text-muted">Due Date</label>
+                      <input class="form-control form-control-sm"
+                             [ngClass]="dueDateClass(task?.dueDate)"
+                             [value]="task?.dueDate | date:'yyyy-MM-dd'" readonly />
+                    </div>
+
+                    <div class="col-6">
+                      <label class="form-label text-uppercase small text-muted">Assigned To</label>
+                      <input class="form-control form-control-sm"
+                             [value]="task?.assignee?.fullName || '-'"
+                             readonly />
+                    </div>
+                  </div>
+
+                  <!-- ACTIONS -->
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" (click)="editTask()">Edit Task</button>
+                    <button class="btn btn-danger" (click)="deleteTask()">Delete</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RIGHT: Subtasks + Comments -->
+              <div class="col-12 col-lg-5">
+                <div class="p-3 p-md-4">
+
+                  <!-- ===== SUBTASKS (Task 3 / SRS) ===== -->
+                  <h6 class="mb-2 text-slate-700 d-flex align-items-center justify-content-between">
+                    <span>Subtasks</span>
+                    <span class="text-sm text-gray-600">
+                      <strong>{{ subCompleted }}</strong> / {{ subTotal }} done
+                    </span>
+                  </h6>
+
+                  <!-- Progress bar -->
+                  <div class="w-full bg-gray-200 rounded h-2 mb-3">
+                    <div class="h-2 rounded"
+                         [style.width.%]="subProgressPct()"
+                         [ngClass]="{ 'bg-green-500': subProgressPct() === 100, 'bg-blue-500': subProgressPct() < 100 }">
+                    </div>
+                  </div>
+
+                  <!-- Checklist -->
+                  <div class="space-y-2 mb-3" style="max-height: 210px; overflow-y: auto; padding-right: 4px;">
+                    <div class="flex items-start gap-2 p-2 rounded border"
+                         [ngClass]="{ 'bg-green-50 border-green-200': st.complete, 'border-slate-200': !st.complete }"
+                         *ngFor="let st of subtasks">
+                      <input type="checkbox" class="form-check-input mt-1"
+                             [checked]="st.complete"
+                             (change)="toggleSubtask(st)"
+                             [disabled]="isViewer" />
+
+                      <div class="flex-1">
+                        <div class="text-sm"
+                             [ngClass]="{ 'line-through text-gray-500': st.complete }">
+                          {{ st.title }}
+                        </div>
+                        <div class="text-xs text-gray-500">
+                          <ng-container *ngIf="st.assignedTo">
+                            Assigned: {{ st.assignedTo.fullName }} ·
+                          </ng-container>
+                          Created by: {{ st.createdBy.fullName }}
+                        </div>
+                      </div>
+
+                      <button class="btn btn-outline-danger btn-sm"
+                              (click)="deleteSubtask(st)"
+                              *ngIf="!isViewer">🗑</button>
+                    </div>
+                  </div>
+
+                  <!-- Add subtask -->
+                  <div class="mt-2 d-flex gap-2" *ngIf="!isViewer">
+                    <input class="form-control" placeholder="Add a subtask... (press Enter to save)"
+                           [(ngModel)]="newSubTitle" (keyup.enter)="addSubtask()" />
+                    <button class="btn btn-primary" (click)="addSubtask()">+</button>
+                  </div>
+
+<!-- ▼▼ NEW: one-button Time Tracker toggle ▼▼ -->
+<div class="mt-3">
+  <button class="btn btn-outline-dark btn-sm" (click)="toggleTracker()">
+    {{ showTracker ? 'Hide Time Tracker' : 'Show Time Tracker' }}
+  </button>
+</div>
+
+<!-- Only show the Time Tracker when button is toggled ON -->
+<ng-container *ngIf="showTracker">
+  <div class="mt-3">
+    <app-time-tracking *ngIf="task?.id" [taskId]="task.id"></app-time-tracking>
+  </div>
+</ng-container>
+<!-- ▲▲ NEW ends ▲▲ -->
+
+
+
+<!-- <app-time-tracking *ngIf="task?.id" [taskId]="task.id"></app-time-tracking> -->
+
+
+
+
+                  <hr class="my-4" />
+                  
+                  
+<!-- Attachments (F‑W2‑02) -->
+<app-attachments-panel *ngIf="task?.id" [taskId]="task.id"></app-attachments-panel>
+
+
+                  <!-- ===== COMMENTS ===== -->
+                  <h6 class="mb-3 text-slate-700">Comments</h6>
+
+                  <div class="mb-3" *ngIf="comments.length === 0">
+                    <span class="text-muted small">No comments yet.</span>
+                  </div>
+
+                  <div class="comments-list mb-3"
+                       style="max-height: 250px; overflow-y: auto; padding-right: 4px;">
+                    <div class="comment-item mb-3 pb-3 border-bottom" *ngFor="let c of comments">
+                      <div class="flex justify-between items-start gap-2">
+                        <div class="flex items-start gap-2 w-full">
+                          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full 
+                                       bg-slate-100 text-slate-700 text-xs font-semibold select-none">
+                            {{ (getAuthorName(c.author) || 'U') | slice:0:1 }}
+                          </span>
+                          <div class="flex-1">
+                            <div class="small text-muted mb-1">
+                              <strong class="text-slate-700">
+                                {{ getAuthorName(c.author) || 'User' }}
+                              </strong>
+                              · {{ c.createdAt | date:'short' }}
+                            </div>
+                            <div class="text-slate-800">{{ c.body }}</div>
+                          </div>
+                        </div>
+
+                        <span (click)="deleteComment(c.id)"
+                              class="cursor-pointer text-danger ml-2"
+                              style="font-size: 18px;"
+                              title="Delete comment">🗑️</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <textarea class="form-control mb-2" rows="3"
+                            [(ngModel)]="newComment" placeholder="Add a comment..."></textarea>
+                  <button class="btn btn-primary" (click)="postComment()">Post Comment</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Decorative foot -->
+          <div class="panel-foot h-3 bg-gradient-to-b from-slate-100 to-transparent"></div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</ng-template>

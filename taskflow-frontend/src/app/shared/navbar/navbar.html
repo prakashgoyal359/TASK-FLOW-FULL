@@ -1,0 +1,66 @@
+<!-- src/app/shared/navbar/navbar.html -->
+<nav class="bg-[#274472] text-white shadow-md px-4 py-3">
+  <div class="flex justify-between items-center">
+    <h1 class="text-xl font-bold cursor-pointer" routerLink="/dashboard">TaskFlow</h1>
+
+    <div class="hidden md:flex items-center gap-4">
+      <ng-container *ngIf="(userName$ | async) as u; else guest">
+        <!-- Optional RBAC links -->
+        <a class="btn btn-outline-light btn-sm" routerLink="/teams" *appHasRole="['ADMIN','MANAGER']">Teams</a>
+        <a class="btn btn-outline-warning btn-sm" routerLink="/admin" *appHasRole="'ADMIN'">Admin</a>
+        <a class="btn btn-outline-secondary btn-sm" routerLink="/settings"
+          [queryParams]="{ tab: 'profile' }">Settings</a>
+        <span class="inline-flex items-center gap-2">
+          Welcome, {{ u.fullName }}
+          <span class="badge bg-secondary">{{u.role}}</span>
+
+
+
+          <!-- Avatar (Initials) -->
+          <span class="inline-flex items-center justify-center rounded-full text-sm font-semibold select-none"
+            [ngStyle]="{
+              width: '32px',
+              height: '32px',
+              backgroundColor: fetchAvatarColor(),
+              color: '#ffffff'
+            }" [attr.aria-label]="'Avatar for ' + u.fullName" title="{{ u.fullName }}">
+            {{ initials(u.fullName) }}
+          </span>
+
+
+
+
+
+        </span>
+
+        <button class="btn btn-danger btn-sm" (click)="logout()">Logout</button>
+      </ng-container>
+      <ng-template #guest>
+        <a routerLink="/login" class="btn btn-primary btn-sm">Login</a>
+      </ng-template>
+    </div>
+
+    <button class="md:hidden text-white text-xl" (click)="toggleMenu()">☰</button>
+  </div>
+
+  <div *ngIf="isOpen" class="md:hidden mt-3 flex flex-col gap-2">
+    <ng-container *ngIf="(userName$ | async) as u; else guestM">
+      <div class="flex items-center gap-2">
+        <span>Welcome, {{ u.fullName }}</span>
+        <span class="badge bg-secondary">{{u.role}}</span>
+      </div>
+      <a class="btn btn-outline-light btn-sm" routerLink="/teams" *appHasRole="['ADMIN','MANAGER']">Teams</a>
+      <a class="btn btn-outline-warning btn-sm" routerLink="/admin" *appHasRole="'ADMIN'">Admin</a>
+
+
+      <a class="btn btn-outline-warning btn-sm" routerLink="/settings">Settings</a>
+
+
+
+      <button class="btn btn-danger btn-sm w-full" (click)="logout()">Logout</button>
+    </ng-container>
+    <ng-template #guestM>
+      <a routerLink="/login" class="btn btn-primary btn-sm w-full">Login</a>
+    </ng-template>
+  </div>
+</nav>

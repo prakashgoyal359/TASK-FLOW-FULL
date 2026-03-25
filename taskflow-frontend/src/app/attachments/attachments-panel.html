@@ -1,0 +1,52 @@
+<!-- src/app/attachments/attachments-panel.html -->
+<div class="mb-2 d-flex align-items-center justify-content-between">
+  <h6 class="m-0">Attachments</h6>
+  <div class="text-muted small">{{ items.length }} / 5 files</div>
+</div>
+
+<!-- Upload zone (hidden for Viewer) -->
+<div *ngIf="!isViewer" class="mb-3">
+  <div
+    class="border-2 border-dashed rounded p-3 text-center"
+    [ngClass]="{ 'border-primary bg-blue-50': zoneActive, 'border-secondary': !zoneActive }"
+    (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+    <div class="text-sm text-muted mb-2">Drag &amp; drop files here</div>
+    <button class="btn btn-outline-primary btn-sm" [disabled]="atLimit" (click)="fileBtn.click()">Choose File</button>
+    <div class="text-xs text-gray-500 mt-1">
+      Accepted: jpg, jpeg, png, gif, pdf, doc, docx, xls, xlsx, txt, zip · Max {{ MAX_MB }} MB per file
+    </div>
+    <div *ngIf="atLimit" class="text-danger small mt-2">Maximum 5 files reached.</div>
+    <input #fileBtn type="file" class="d-none" (change)="onBrowse($event)" />
+  </div>
+</div>
+
+<!-- Uploading spinner row -->
+<div *ngIf="uploading" class="mb-2">
+  <div class="d-flex align-items-center gap-2 p-2 rounded border bg-light">
+    <span>⏳</span>
+    <div class="small text-muted">Saving to database…</div>
+  </div>
+</div>
+
+<div *ngIf="errorMsg" class="alert alert-warning py-2 px-3 small">{{ errorMsg }}</div>
+
+<!-- List -->
+<div class="space-y-2">
+  <div class="d-flex align-items-center justify-content-between p-2 rounded border mb-2"
+       *ngFor="let f of items">
+    <div class="d-flex align-items-center gap-2">
+      <span style="font-size: 18px;">{{ icon(f) }}</span>
+      <div>
+        <div class="fw-semibold">{{ f.originalName }}</div>
+        <div class="text-muted small">
+          {{ f.mimeType }} · {{ human(f.fileSizeBytes) }} · {{ f.uploadedAt | date:'short' }} · by {{ f.uploaderName }}
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-primary btn-sm" (click)="download(f)">Download</button>
+      <button class="btn btn-outline-danger btn-sm" (click)="remove(f)" *ngIf="!isViewer">Delete</button>
+    </div>
+  </div>
+</div>

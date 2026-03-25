@@ -1,0 +1,32 @@
+/* You can add global styles to this file, and also import other style files
+
+@import "tailwindcss";
+
+
+
+:root {
+    --card: #ffffff;
+}
+
+.dark {
+    background-color: #222;
+    color: black;
+} */
+
+@import "tailwindcss";
+
+/* ✅ Bootstrap global text color (LIGHT mode) */
+
+
+/* ✅ Bootstrap dark mode + Tailwind dark mode */
+.dark,
+[data-bs-theme="dark"] {
+    background-color: #222 !important;
+    color: White !important;
+}
+
+.light,
+[data-bs-theme="light"] {
+    background-color: white !important;
+    color: #2222 !important;
+}

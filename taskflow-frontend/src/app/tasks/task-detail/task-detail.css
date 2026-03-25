@@ -1,0 +1,49 @@
+/* Lock scroll behind the overlay (optional – see note below) */
+body.modal-open {
+  overflow: hidden;
+}
+
+/* Slightly softer inputs on the white surface */
+.form-control.form-control-sm {
+  background: #f8fafc;
+  border-color: #e5e7eb;
+}
+
+/* Remove the last border in comments */
+.comments-list .comment-item:last-child {
+  border-bottom: none !important;
+}
+
+/* Panel body background separation */
+/* ===== TASK DETAIL MODAL SCROLL FIX ===== */
+
+/* Limit modal height relative to viewport */
+.detail-panel {
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Make only the body scroll */
+.task-detail-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Smooth scroll */
+.task-detail-scroll {
+  scroll-behavior: smooth;
+}
+
+/* Optional: nicer scrollbar (Chrome/Edge) */
+.task-detail-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.task-detail-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+}
+
+

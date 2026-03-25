@@ -1,0 +1,87 @@
+<div class="container my-4">
+  <h2 class="text-xl font-bold mb-3">Admin Panel — User Management</h2>
+
+  <!-- Stats strip -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+    <div class="rounded-lg border p-3 bg-white shadow-sm">
+      <div class="text-gray-500 text-xs uppercase">Total users</div>
+      <div class="text-2xl font-bold">{{ total }}</div>
+    </div>
+    <div class="rounded-lg border p-3 bg-white shadow-sm">
+      <div class="text-gray-500 text-xs uppercase">Admins</div>
+      <div class="text-2xl font-bold">{{ admins }}</div>
+    </div>
+    <div class="rounded-lg border p-3 bg-white shadow-sm">
+      <div class="text-gray-500 text-xs uppercase">Managers</div>
+      <div class="text-2xl font-bold">{{ managers }}</div>
+    </div>
+    <div class="rounded-lg border p-3 bg-white shadow-sm">
+      <div class="text-gray-500 text-xs uppercase">Deactivated</div>
+      <div class="text-2xl font-bold">{{ deactivated }}</div>
+    </div>
+  </div>
+
+  <!-- Search + filter tabs -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
+    <input class="form-control md:w-1/2" placeholder="Search users…" [(ngModel)]="q" />
+    <div class="flex gap-2 flex-wrap">
+      <button class="{{ tabClass('ALL') }}" (click)="roleTab='ALL'">All</button>
+      <button class="{{ tabClass('ADMIN') }}" (click)="roleTab='ADMIN'">Admin</button>
+      <button class="{{ tabClass('MANAGER') }}" (click)="roleTab='MANAGER'">Manager</button>
+      <button class="{{ tabClass('MEMBER') }}" (click)="roleTab='MEMBER'">Member</button>
+      <button class="{{ tabClass('VIEWER') }}" (click)="roleTab='VIEWER'">Viewer</button>
+      <button class="{{ tabClass('INACTIVE') }}" (click)="roleTab='INACTIVE'">Inactive</button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="text-gray-500">Loading users...</div>
+
+  <!-- Users table -->
+  <div class="table-responsive" *ngIf="!loading">
+    <table class="table align-middle">
+      <thead>
+      <tr class="text-sm text-gray-600">
+        <th>User</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Teams</th>
+        <th class="text-end" style="width: 240px;">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let u of filtered">
+        <td class="font-medium">{{ u.fullName }}</td>
+        <td>{{ u.email }}</td>
+        <td>
+          <span class="px-2 py-1 rounded text-xs" [ngClass]="roleBadgeClass(u.role)">{{ u.role }}</span>
+          <select class="form-select form-select-sm mt-1" [ngModel]="u.role" (ngModelChange)="setRole(u, $event)">
+            <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+          </select>
+        </td>
+        <td>
+          <span class="px-2 py-1 rounded text-xs" [ngClass]="statusBadgeClass(u.isActive)">
+            {{ u.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </td>
+        <td>
+          <!-- Optional field from backend; show dash if absent -->
+          {{ u.teams || '—' }}
+        </td>
+        <td class="text-end">
+          <button class="btn btn-outline-secondary btn-sm me-2" (click)="toggleActive(u)">
+            {{ u.isActive ? 'Deactivate' : 'Activate' }}
+          </button>
+          <button class="btn btn-outline-danger btn-sm" (click)="delete(u)">Delete</button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- RBAC quick reference (as in mock) -->
+  <div class="rounded-lg border p-3 bg-white shadow-sm mt-3 text-sm text-gray-600">
+    <strong>Role Permissions Quick Reference:</strong>
+    Admin = full control · Manager: create/manage teams, assign tasks · Member: create &amp; edit own tasks · Viewer: read-only
+  </div>
+</div>

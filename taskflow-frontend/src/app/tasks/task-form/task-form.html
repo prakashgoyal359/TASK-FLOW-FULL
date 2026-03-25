@@ -1,0 +1,101 @@
+<div class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center px-3">
+  <div class="bg-white rounded-xl shadow-lg p-4 w-full max-w-md">
+    <h3 class="text-lg font-bold mb-3">
+      {{ task ? 'Edit Task' : 'Create Task' }}
+    </h3>
+
+    <form #f="ngForm" (ngSubmit)="save()" novalidate>
+      <!-- TITLE -->
+      <input
+        class="form-control mb-1"
+        [(ngModel)]="form.title"
+        name="title"
+        #title="ngModel"
+        placeholder="Task Title"
+        required
+        minlength="3"
+      />
+      <div *ngIf="title.invalid && title.touched" class="text-red-500 text-sm mb-2">
+        <div *ngIf="title.errors?.['required']">Title is required.</div>
+        <div *ngIf="title.errors?.['minlength']">Title must be at least 3 characters.</div>
+      </div>
+
+      <!-- DESCRIPTION -->
+      <input
+        class="form-control mb-1"
+        [(ngModel)]="form.description"
+        name="description"
+        #description="ngModel"
+        placeholder="Description"
+        required
+        minlength="5"
+      />
+      <div *ngIf="description.invalid && description.touched" class="text-red-500 text-sm mb-2">
+        <div *ngIf="description.errors?.['required']">Description is required.</div>
+        <div *ngIf="description.errors?.['minlength']">Minimum 5 characters required.</div>
+      </div>
+
+      <!-- DATE -->
+      <input
+        type="date"
+        class="form-control mb-1"
+        [(ngModel)]="form.dueDate"
+        name="dueDate"
+        #dueDate="ngModel"
+        required
+      />
+      <div *ngIf="dueDate.invalid && dueDate.touched" class="text-red-500 text-sm mb-2">
+        <div *ngIf="dueDate.errors?.['required']">Due date is required.</div>
+      </div>
+
+      <!-- STATUS -->
+      <select
+        class="form-control mb-1"
+        [(ngModel)]="form.status"
+        name="status"
+        #status="ngModel"
+        required
+      >
+        <option value="TODO">TODO</option>
+        <option value="IN_PROGRESS">IN_PROGRESS</option>
+        <option value="DONE">DONE</option>
+      </select>
+      <div *ngIf="status.invalid && status.touched" class="text-red-500 text-sm mb-2">
+        <div *ngIf="status.errors?.['required']">Please select a status.</div>
+      </div>
+
+      <!-- PRIORITY -->
+      <select
+        class="form-control mb-1"
+        [(ngModel)]="form.priority"
+        name="priority"
+        #priority="ngModel"
+        required
+      >
+        <option value="HIGH">HIGH</option>
+        <option value="MEDIUM">MEDIUM</option>
+        <option value="LOW">LOW</option>
+      </select>
+      <div *ngIf="priority.invalid && priority.touched" class="text-red-500 text-sm mb-2">
+        <div *ngIf="priority.errors?.['required']">Please select a priority.</div>
+      </div>
+
+      <!-- ✅ ASSIGN TO -->
+      <label class="form-label text-uppercase small text-muted">Assign To</label>
+      <select class="form-control mb-3"
+              [(ngModel)]="form.assignedTo"
+              name="assignedTo">
+        <option [ngValue]="null">— Unassigned —</option>
+        <option *ngFor="let u of users" [ngValue]="u.id">{{ u.fullName }}</option>
+      </select>
+
+      <!-- BUTTONS -->
+      <div class="flex justify-end gap-2 mt-3">
+        <button class="btn btn-success" type="submit" [disabled]="f.invalid || saving">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+        <button class="btn btn-secondary" type="button" (click)="close.emit()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
